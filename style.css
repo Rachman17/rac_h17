@@ -1,0 +1,576 @@
+/* ==================== VARIABEL WARNA FUTURISTIK ==================== */
+:root {
+    --bg-deep: #060913;
+    --bg-accent: #0d152a;
+    --glass-bg: rgba(14, 23, 46, 0.78);
+    --glass-border: rgba(0, 243, 255, 0.28);
+    --neon-cyan: #00f3ff;
+    --neon-purple: #a855f7;
+    --neon-pink: #ff2a85;
+    --neon-green: #00ff9d;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  
+  /* ==================== BACKGROUND FUTURISTIC GRID ==================== */
+  .cyber-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.18), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.18), transparent 45%),
+      linear-gradient(180deg, #050811 0%, #0b1224 100%);
+  }
+  
+  .cyber-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 243, 255, 0.06) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+  
+  .app-wrapper {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .screen {
+    display: none;
+    width: 100%;
+  }
+  
+  .screen.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: fadeIn 0.35s ease;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .glass-panel {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    border-radius: 18px;
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.08), inset 0 0 20px rgba(0, 243, 255, 0.04);
+  }
+  
+  /* ==================== LAYAR HOME ==================== */
+  .home-card, .gameover-card {
+    max-width: 560px;
+    width: 100%;
+    padding: 36px;
+    text-align: center;
+  }
+  
+  .badge-top, .badge-danger {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  
+  .badge-top {
+    background: rgba(0, 243, 255, 0.12);
+    color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan);
+  }
+  
+  .badge-danger {
+    background: rgba(255, 42, 133, 0.15);
+    color: var(--neon-pink);
+    border: 1px solid var(--neon-pink);
+  }
+  
+  .glitch-title {
+    font-size: 2.8rem;
+    letter-spacing: 4px;
+    color: #fff;
+    text-shadow: 0 0 18px rgba(0, 243, 255, 0.7);
+    margin-bottom: 10px;
+  }
+  
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  
+  .level-selector {
+    margin-bottom: 22px;
+    text-align: left;
+  }
+  
+  .level-selector label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--neon-cyan);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  
+  .level-selector select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(6, 9, 19, 0.9);
+    color: #fff;
+    border: 1px solid var(--neon-cyan);
+    font-size: 1rem;
+    outline: none;
+    cursor: pointer;
+  }
+  
+  .rules-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+  
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+  
+  /* ==================== TOMBOL ==================== */
+  .btn-primary {
+    width: 100%;
+    padding: 15px 24px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--neon-cyan), #3b82f6);
+    color: #040814;
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px rgba(0, 243, 255, 0.7);
+  }
+  
+  .btn-secondary {
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-secondary:hover {
+    border-color: var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.1);
+  }
+  
+  /* ==================== TAMPILAN FULL DESKTOP (MIN-WIDTH: 769PX) ==================== */
+  .game-layout {
+    width: 100%;
+    max-width: 1360px;
+    height: calc(100vh - 40px); /* Mengisi penuh layar desktop */
+    display: grid;
+    grid-template-columns: 320px 1fr; /* Sidebar kiri + Arena luas kanan */
+    gap: 24px;
+  }
+  
+  .hud-panel {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .hud-header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .btn-home {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 42, 133, 0.5);
+    background: rgba(255, 42, 133, 0.12);
+    color: #ff7eb6;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-home:hover {
+    background: var(--neon-pink);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(255, 42, 133, 0.5);
+  }
+  
+  .level-tag {
+    text-align: center;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(168, 85, 247, 0.18);
+    border: 1px solid var(--neon-purple);
+    color: #d8b4fe;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  
+  .stats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .stat-box {
+    background: rgba(6, 10, 22, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+  }
+  
+  .stat-label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .lives-hearts {
+    font-size: 1.6rem;
+    letter-spacing: 4px;
+  }
+  
+  .cyan-glow {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 14px rgba(0, 243, 255, 0.6);
+  }
+  
+  .audio-controls .btn-secondary {
+    width: 100%;
+  }
+  
+  /* Arena Kanan Desktop */
+  .arena-panel {
+    padding: 32px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  
+  .question-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--neon-cyan);
+    letter-spacing: 1px;
+  }
+  
+  .shortcut-hint {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+  
+  .hanzi-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 10px 0;
+  }
+  
+  .hanzi-text {
+    font-size: 6.5rem;
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 0 28px rgba(0, 243, 255, 0.55);
+    line-height: 1.1;
+    user-select: none;
+  }
+  
+  .btn-audio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.12);
+    color: var(--neon-cyan);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-audio:hover {
+    background: var(--neon-cyan);
+    color: #050914;
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.5);
+  }
+  
+  .feedback-banner {
+    text-align: center;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 1rem;
+    color: var(--text-muted);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .feedback-banner.correct {
+    background: rgba(0, 255, 157, 0.14);
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-weight: 600;
+  }
+  
+  .feedback-banner.wrong {
+    background: rgba(255, 42, 133, 0.15);
+    border: 1px solid var(--neon-pink);
+    color: #ff85b8;
+    font-weight: 600;
+  }
+  
+  /* Grid 2x2 di Desktop */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  
+  .option-btn {
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 243, 255, 0.3);
+    background: rgba(10, 17, 36, 0.85);
+    color: #fff;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.14);
+    transform: translateY(-2px);
+  }
+  
+  .option-btn.correct-choice {
+    background: rgba(0, 255, 157, 0.22);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+    box-shadow: 0 0 18px rgba(0, 255, 157, 0.35);
+  }
+  
+  .option-btn.wrong-choice {
+    background: rgba(255, 42, 133, 0.24);
+    border-color: var(--neon-pink);
+    color: #ff85b8;
+  }
+  
+  .option-btn:disabled {
+    cursor: default;
+  }
+  
+  /* ==================== GAME OVER ==================== */
+  .gameover-title {
+    font-size: 2.5rem;
+    letter-spacing: 3px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 20px rgba(255, 42, 133, 0.6);
+    margin-bottom: 8px;
+  }
+  
+  .rank-text {
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+  
+  .final-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  
+  .final-box {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 16px;
+    border-radius: 12px;
+  }
+  
+  .final-box span {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  
+  .final-box strong {
+    font-size: 1.8rem;
+  }
+  
+  .gameover-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  /* ==================== TAMPILAN LAYAR HP (MAX-WIDTH: 768PX) ==================== */
+  @media (max-width: 768px) {
+    .app-wrapper {
+      padding: 12px;
+      align-items: flex-start;
+    }
+  
+    .glitch-title {
+      font-size: 2rem;
+    }
+  
+    /* Ubah dari 2 kolom desktop menjadi tumpukan vertikal ringkas di HP */
+    .game-layout {
+      height: auto;
+      min-height: calc(100vh - 24px);
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+    }
+  
+    .hud-panel {
+      padding: 12px 14px;
+      gap: 10px;
+    }
+  
+    .hud-header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  
+    .btn-home {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+  
+    .stats-container {
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  
+    .stat-box {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+    }
+  
+    .stat-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.5px;
+    }
+  
+    .stat-value {
+      font-size: 1.2rem;
+    }
+  
+    .lives-hearts {
+      font-size: 1rem;
+      letter-spacing: 1px;
+    }
+  
+    .audio-controls {
+      display: flex;
+      justify-content: flex-end;
+    }
+  
+    .audio-controls .btn-secondary {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+  
+    .arena-panel {
+      padding: 18px 16px;
+      gap: 14px;
+    }
+  
+    .shortcut-hint {
+      display: none; /* Sembunyikan petunjuk keyboard di HP */
+    }
+  
+    .hanzi-text {
+      font-size: 4.2rem;
+    }
+  
+    /* Pilihan menjadi 1 kolom vertikal agar mudah ditekan ibu jari di HP */
+    .options-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  
+    .option-btn {
+      padding: 15px;
+      font-size: 1.25rem;
+    }
+  }

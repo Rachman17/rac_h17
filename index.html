@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HANZI NEXUS // Tebak Pinyin HSK 1–4</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Latar belakang grid futuristik -->
+  <div class="cyber-bg"></div>
+
+  <div class="app-wrapper">
+    <!-- ==================== 1. LAYAR HOME ==================== -->
+    <section id="home-screen" class="screen active">
+      <div class="home-card glass-panel">
+        <div class="badge-top">SYSTEM READY // HSK 1–4 MODULE</div>
+        <h1 class="glitch-title">HANZI NEXUS</h1>
+        <p class="subtitle">
+          Uji ketepatan nada dan pelafalan Pinyin kosakata Mandarin tingkat HSK 1 hingga HSK 4.
+        </p>
+
+        <!-- Pilihan filter level HSK -->
+        <div class="level-selector">
+          <label for="hsk-level">Pilih Materi HSK:</label>
+          <select id="hsk-level">
+            <option value="all" selected>Semua Level (HSK 1 – 4)</option>
+            <option value="1">HSK 1 (Dasar)</option>
+            <option value="2">HSK 2 (Dasar Lanjutan)</option>
+            <option value="3">HSK 3 (Menengah Awal)</option>
+            <option value="4">HSK 4 (Menengah)</option>
+          </select>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-item">
+            <span class="rule-icon">⚡</span>
+            <span><strong>3 Kesempatan:</strong> Salah tebak mengurangi 1 energi.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-icon">🔊</span>
+            <span><strong>Audio Mandarin:</strong> Dengarkan pelafalan asli Hanzi.</span>
+          </div>
+          <div class="rule-item">
+            <span class="rule-icon">⏱️</span>
+            <span><strong>Timer & Skor:</strong> Pantau durasi dan jawaban benar.</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">MULAI SIMULASI</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LAYAR BERMAIN ==================== -->
+    <section id="game-screen" class="screen">
+      <div class="game-layout">
+        <!-- PANEL KIRI (Desktop Sidebar) / BAR ATAS (Mobile HUD) -->
+        <aside class="hud-panel glass-panel">
+          <div class="hud-header">
+            <button id="btn-home" class="btn-home" title="Kembali ke Menu Utama">
+              ⌂ <span class="btn-text">Kembali ke Home</span>
+            </button>
+            <span id="current-level-badge" class="level-tag">HSK 1-4</span>
+          </div>
+
+          <div class="stats-container">
+            <!-- Kesempatan / Nyawa -->
+            <div class="stat-box">
+              <span class="stat-label">KESEMPATAN</span>
+              <div id="lives-display" class="lives-hearts">❤️ ❤️ ❤️</div>
+            </div>
+
+            <!-- Waktu Bermain -->
+            <div class="stat-box">
+              <span class="stat-label">WAKTU BERMAIN</span>
+              <div id="timer-display" class="stat-value">00:00</div>
+            </div>
+
+            <!-- Jumlah Soal Benar -->
+            <div class="stat-box">
+              <span class="stat-label">JAWABAN BENAR</span>
+              <div id="score-display" class="stat-value cyan-glow">0</div>
+            </div>
+          </div>
+
+          <!-- Kontrol Suara Efek -->
+          <div class="audio-controls">
+            <button id="btn-toggle-sfx" class="btn-secondary">
+              🔔 Efek Suara: ON
+            </button>
+          </div>
+        </aside>
+
+        <!-- PANEL KANAN (Desktop Arena) / KONTEN UTAMA (Mobile) -->
+        <main class="arena-panel glass-panel">
+          <div class="question-meta">
+            <span id="word-level-info">MATERI: HSK 4</span>
+            <span class="shortcut-hint">Tekan Spasi untuk Suara Hanzi</span>
+          </div>
+
+          <!-- Kotak Hanzi & Tombol Pelafalan -->
+          <div class="hanzi-stage">
+            <div id="hanzi-display" class="hanzi-text">准备</div>
+            <button id="btn-speak" class="btn-audio" title="Dengarkan Pelafalan Mandarin">
+              🔊 <span class="audio-label">Dengar Suara</span>
+            </button>
+          </div>
+
+          <!-- Umpan balik arti kata setelah menjawab -->
+          <div id="feedback-banner" class="feedback-banner">
+            Pilih Pinyin yang tepat untuk karakter di atas
+          </div>
+
+          <!-- 4 Pilihan Pinyin -->
+          <div id="options-grid" class="options-grid">
+            <!-- Tombol opsi diisi otomatis oleh script.js -->
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ==================== 3. LAYAR GAME OVER ==================== -->
+    <section id="gameover-screen" class="screen">
+      <div class="gameover-card glass-panel">
+        <div class="badge-danger">ENERGI HABIS // SIMULASI SELESAI</div>
+        <h2 class="gameover-title">GAME OVER</h2>
+        <p id="rank-message" class="rank-text">Evaluasi Selesai</p>
+
+        <div class="final-stats">
+          <div class="final-box">
+            <span>Total Jawaban Benar</span>
+            <strong id="final-score" class="cyan-glow">0</strong>
+          </div>
+          <div class="final-box">
+            <span>Total Waktu Bermain</span>
+            <strong id="final-time">00:00</strong>
+          </div>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-restart" class="btn-primary">MAIN LAGI</button>
+          <button id="btn-gameover-home" class="btn-secondary">KEMBALI KE HOME</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

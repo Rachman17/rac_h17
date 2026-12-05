@@ -1,0 +1,37 @@
+[
+    { "hanzi": "学习", "pinyin": "xué xí", "distractors": ["xuě xí", "xué xǐ", "xūe xí"], "meaning": "belajar", "level": 1 },
+    { "hanzi": "朋友", "pinyin": "péng you", "distractors": ["pěng you", "péng yǒu", "bēng you"], "meaning": "teman", "level": 1 },
+    { "hanzi": "高兴", "pinyin": "gāo xìng", "distractors": ["gǎo xìng", "gāo xīng", "kāo xìng"], "meaning": "senang / gembira", "level": 1 },
+    { "hanzi": "工作", "pinyin": "gōng zuò", "distractors": ["gǒng zuò", "gōng zhuò", "kōng zuò"], "meaning": "bekerja / pekerjaan", "level": 1 },
+    { "hanzi": "喜欢", "pinyin": "xǐ huan", "distractors": ["xī huan", "xǐ huān", "jǐ huan"], "meaning": "suka", "level": 1 },
+    { "hanzi": "天气", "pinyin": "tiān qì", "distractors": ["tiǎn qì", "tiān qī", "diān qì"], "meaning": "cuaca", "level": 1 },
+  
+    { "hanzi": "准备", "pinyin": "zhǔn bèi", "distractors": ["zhūn bèi", "zhǔn běi", "chǔn bèi"], "meaning": "bersiap / persiapan", "level": 2 },
+    { "hanzi": "帮助", "pinyin": "bāng zhù", "distractors": ["bǎng zhù", "bāng zhǔ", "pāng zhù"], "meaning": "membantu", "level": 2 },
+    { "hanzi": "希望", "pinyin": "xī wàng", "distractors": ["xǐ wàng", "xī wāng", "qī wàng"], "meaning": "berharap / harapan", "level": 2 },
+    { "hanzi": "时间", "pinyin": "shí jiān", "distractors": ["shǐ jiān", "shí jiàn", "sí jiān"], "meaning": "waktu", "level": 2 },
+    { "hanzi": "问题", "pinyin": "wèn tí", "distractors": ["wěn tí", "wèn tǐ", "wēn tí"], "meaning": "masalah / pertanyaan", "level": 2 },
+    { "hanzi": "介绍", "pinyin": "jiè shào", "distractors": ["jiě shào", "jiè shāo", "qiè shào"], "meaning": "memperkenalkan", "level": 2 },
+  
+    { "hanzi": "决定", "pinyin": "jué dìng", "distractors": ["juě dìng", "jué dīng", "qué dìng"], "meaning": "memutuskan / keputusan", "level": 3 },
+    { "hanzi": "影响", "pinyin": "yǐng xiǎng", "distractors": ["yīng xiǎng", "yǐng xiàng", "yíng xiǎng"], "meaning": "pengaruh / memengaruhi", "level": 3 },
+    { "hanzi": "环境", "pinyin": "huán jìng", "distractors": ["huǎn jìng", "huán jīng", "guán jìng"], "meaning": "lingkungan", "level": 3 },
+    { "hanzi": "努力", "pinyin": "nǔ lì", "distractors": ["nū lì", "nǔ lǐ", "lǔ lì"], "meaning": "berusaha keras", "level": 3 },
+    { "hanzi": "习惯", "pinyin": "xí guàn", "distractors": ["xǐ guàn", "xí guān", "jī guàn"], "meaning": "kebiasaan / terbiasa", "level": 3 },
+    { "hanzi": "解决", "pinyin": "jiě jué", "distractors": ["jiè jué", "jiě juě", "qiě jué"], "meaning": "menyelesaikan (masalah)", "level": 3 },
+    { "hanzi": "选择", "pinyin": "xuǎn zé", "distractors": ["xuān zé", "xuǎn zè", "quǎn zé"], "meaning": "memilih / pilihan", "level": 3 },
+    { "hanzi": "检查", "pinyin": "jiǎn chá", "distractors": ["jiàn chá", "jiǎn chà", "qiǎn chá"], "meaning": "memeriksa / mengecek", "level": 3 },
+  
+    { "hanzi": "安排", "pinyin": "ān pái", "distractors": ["àn pái", "ān bái", "án pǎi"], "meaning": "mengatur / menjadwalkan", "level": 4 },
+    { "hanzi": "解释", "pinyin": "jiě shì", "distractors": ["jiè shì", "jiě shī", "qiě shì"], "meaning": "menjelaskan", "level": 4 },
+    { "hanzi": "坚持", "pinyin": "jiān chí", "distractors": ["jiǎn chí", "jiān chǐ", "qiān chí"], "meaning": "bertahan / gigih", "level": 4 },
+    { "hanzi": "负责", "pinyin": "fù zé", "distractors": ["fǔ zé", "fù zè", "hù zé"], "meaning": "bertanggung jawab", "level": 4 },
+    { "hanzi": "经验", "pinyin": "jīng yàn", "distractors": ["jǐng yàn", "jīng yān", "qīng yàn"], "meaning": "pengalaman", "level": 4 },
+    { "hanzi": "态度", "pinyin": "tài du", "distractors": ["tǎi du", "tài dù", "dài du"], "meaning": "sikap", "level": 4 },
+    { "hanzi": "发展", "pinyin": "fā zhǎn", "distractors": ["fǎ zhǎn", "fā zhàn", "huā zhǎn"], "meaning": "berkembang / perkembangan", "level": 4 },
+    { "hanzi": "经济", "pinyin": "jīng jì", "distractors": ["jǐng jì", "jīng jī", "qīng jì"], "meaning": "ekonomi", "level": 4 },
+    { "hanzi": "成功", "pinyin": "chéng gōng", "distractors": ["chěng gōng", "chéng gǒng", "shéng gōng"], "meaning": "berhasil / sukses", "level": 4 },
+    { "hanzi": "保护", "pinyin": "bǎo hù", "distractors": ["bāo hù", "bǎo hǔ", "pǎo hù"], "meaning": "melindungi", "level": 4 },
+    { "hanzi": "顺序", "pinyin": "shùn xù", "distractors": ["shǔn xù", "shùn xū", "sùn xù"], "meaning": "urutan", "level": 4 },
+    { "hanzi": "丰富", "pinyin": "fēng fù", "distractors": ["fěng fù", "fēng fǔ", "hēng fù"], "meaning": "kaya / melimpah", "level": 4 }
+  ]
