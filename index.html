@@ -32,6 +32,15 @@
           </select>
         </div>
 
+        <!-- BARU: Pilihan Mode Kesulitan -->
+        <div class="level-selector">
+          <label for="difficulty-select">Pilih Tingkat Kesulitan:</label>
+          <select id="difficulty-select">
+            <option value="easy" selected>Easy (Pengecoh Kata Acak)</option>
+            <option value="hard">Hard (Pengecoh Nada Mirip)</option>
+          </select>
+        </div>
+
         <div class="rules-grid">
           <div class="rule-item">
             <span class="rule-icon">⚡</span>
@@ -64,26 +73,22 @@
           </div>
 
           <div class="stats-container">
-            <!-- Kesempatan / Nyawa -->
             <div class="stat-box">
               <span class="stat-label">KESEMPATAN</span>
               <div id="lives-display" class="lives-hearts">❤️ ❤️ ❤️</div>
             </div>
 
-            <!-- Waktu Bermain -->
             <div class="stat-box">
               <span class="stat-label">WAKTU BERMAIN</span>
               <div id="timer-display" class="stat-value">00:00</div>
             </div>
 
-            <!-- Jumlah Soal Benar -->
             <div class="stat-box">
               <span class="stat-label">JAWABAN BENAR</span>
               <div id="score-display" class="stat-value cyan-glow">0</div>
             </div>
           </div>
 
-          <!-- Kontrol Suara Efek -->
           <div class="audio-controls">
             <button id="btn-toggle-sfx" class="btn-secondary">
               🔔 Efek Suara: ON
@@ -98,7 +103,6 @@
             <span class="shortcut-hint">Tekan Spasi untuk Suara Hanzi</span>
           </div>
 
-          <!-- Kotak Hanzi & Tombol Pelafalan -->
           <div class="hanzi-stage">
             <div id="hanzi-display" class="hanzi-text">准备</div>
             <button id="btn-speak" class="btn-audio" title="Dengarkan Pelafalan Mandarin">
@@ -106,12 +110,10 @@
             </button>
           </div>
 
-          <!-- Umpan balik arti kata setelah menjawab -->
           <div id="feedback-banner" class="feedback-banner">
             Pilih Pinyin yang tepat untuk karakter di atas
           </div>
 
-          <!-- 4 Pilihan Pinyin -->
           <div id="options-grid" class="options-grid">
             <!-- Tombol opsi diisi otomatis oleh script.js -->
           </div>
@@ -134,6 +136,13 @@
           <div class="final-box">
             <span>Total Waktu Bermain</span>
             <strong id="final-time">00:00</strong>
+          </div>
+        </div>
+
+        <div class="review-section">
+          <h3 class="review-title">📋 KATA YANG PERLU DIPELAJARI ULANG</h3>
+          <div id="wrong-words-list" class="wrong-words-list">
+            <!-- Diisi otomatis oleh script.js -->
           </div>
         </div>
 

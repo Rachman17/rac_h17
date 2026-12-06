@@ -1,11 +1,12 @@
 // ==================== VARIABEL STATE PERMAINAN ====================
-let vocabularyBank = []; // Akan diisi otomatis dari kosakata.json
+let vocabularyBank = []; // Diisi otomatis dari kosakata.json
 let lives = 3;
 let correctScore = 0;
 let elapsedSeconds = 0;
 let timerInterval = null;
 let currentWord = null;
 let questionPool = [];
+let wrongWords = [];
 let isAnswering = false;
 let sfxEnabled = true;
 
@@ -16,6 +17,7 @@ const gameoverScreen = document.getElementById("gameover-screen");
 
 const btnStart = document.getElementById("btn-start");
 const levelSelect = document.getElementById("hsk-level");
+const difficultySelect = document.getElementById("difficulty-select");
 const currentLevelBadge = document.getElementById("current-level-badge");
 const livesDisplay = document.getElementById("lives-display");
 const timerDisplay = document.getElementById("timer-display");
@@ -25,10 +27,33 @@ const hanziDisplay = document.getElementById("hanzi-display");
 const feedbackBanner = document.getElementById("feedback-banner");
 const optionsGrid = document.getElementById("options-grid");
 const btnToggleSfx = document.getElementById("btn-toggle-sfx");
+const wrongWordsList = document.getElementById("wrong-words-list");
+
+// ==================== BARU: HITUNG JUMLAH KATA SESUAI LEVEL HSK ====================
+function updateStartButtonText() {
+  if (vocabularyBank.length === 0) return;
+
+  const selectedLevel = levelSelect.value;
+  let totalWords = 0;
+
+  if (selectedLevel === "all") {
+    totalWords = vocabularyBank.length;
+  } else {
+    const levelNum = Number(selectedLevel);
+    totalWords = vocabularyBank.filter(item => item.level === levelNum).length;
+  }
+
+  if (totalWords === 0) {
+    btnStart.disabled = true;
+    btnStart.textContent = "BELUM ADA KATA DI LEVEL INI";
+  } else {
+    btnStart.disabled = false;
+    btnStart.textContent = `MULAI SIMULASI (${totalWords} KATA)`;
+  }
+}
 
 // ==================== MEMUAT DATA DARI KOSAKATA.JSON ====================
 async function loadVocabulary() {
-  // Nonaktifkan tombol mulai sementara selama file JSON diambil
   btnStart.disabled = true;
   btnStart.textContent = "MEMUAT KOSAKATA...";
 
@@ -41,15 +66,14 @@ async function loadVocabulary() {
 
     vocabularyBank = await response.json();
 
-    // Aktifkan tombol setelah data berhasil masuk
-    btnStart.disabled = false;
-    btnStart.textContent = `MULAI SIMULASI (${vocabularyBank.length} KATA)`;
+    // Tampilkan jumlah kata sesuai opsi HSK yang sedang terpilih
+    updateStartButtonText();
   } catch (error) {
-    console.error("Gagal memuat kosakata.json:", error);
+    console.error("Gagal memuat bank_kosakata.json:", error);
     btnStart.textContent = "GAGAL MEMUAT DATA";
     alert(
-      "File kosakata.json gagal dimuat.\n\n" +
-      "Pastikan kamu menjalankan index.html menggunakan Live Server di VS Code (bukan klik ganda file secara langsung)."
+      "File bank_kosakata.json gagal dimuat.\n\n" +
+      "Pastikan kamu menjalankan index.html menggunakan Live Server di VS Code."
     );
   }
 }
@@ -146,16 +170,38 @@ function updateHUD() {
   scoreDisplay.textContent = correctScore;
 }
 
+function getEasyDistractors(targetWord) {
+  const otherWords = vocabularyBank.filter(
+    item => item.pinyin !== targetWord.pinyin
+  );
+
+  const shuffled = shuffleArray(otherWords);
+  const randomPinyins = [];
+
+  for (let i = 0; i < shuffled.length; i++) {
+    const candidate = shuffled[i].pinyin;
+    if (!randomPinyins.includes(candidate)) {
+      randomPinyins.push(candidate);
+    }
+    if (randomPinyins.length === 3) {
+      break;
+    }
+  }
+
+  return randomPinyins;
+}
+
 // ==================== LOGIKA ALUR PERMAINAN ====================
 function buildQuestionPool() {
   const selectedLevel = levelSelect.value;
+  const modeLabel = difficultySelect.value.toUpperCase();
 
   if (selectedLevel === "all") {
-    currentLevelBadge.textContent = "HSK 1 – 4";
+    currentLevelBadge.textContent = `HSK 1–4 • ${modeLabel}`;
     questionPool = shuffleArray(vocabularyBank);
   } else {
     const levelNum = Number(selectedLevel);
-    currentLevelBadge.textContent = `HSK ${levelNum}`;
+    currentLevelBadge.textContent = `HSK ${levelNum} • ${modeLabel}`;
     const filtered = vocabularyBank.filter(item => item.level === levelNum);
     questionPool = shuffleArray(filtered);
   }
@@ -181,6 +227,7 @@ function startGame() {
 
   lives = 3;
   correctScore = 0;
+  wrongWords = [];
   isAnswering = false;
 
   buildQuestionPool();
@@ -200,11 +247,18 @@ function loadNextQuestion() {
   currentWord = questionPool.pop();
 
   hanziDisplay.textContent = currentWord.hanzi;
-  wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level}`;
+  wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (${difficultySelect.value.toUpperCase()})`;
   feedbackBanner.className = "feedback-banner";
   feedbackBanner.textContent = "Pilih Pinyin yang tepat untuk karakter di atas";
 
-  const choices = shuffleArray([currentWord.pinyin, ...currentWord.distractors]);
+  let distractorsList = [];
+  if (difficultySelect.value === "easy") {
+    distractorsList = getEasyDistractors(currentWord);
+  } else {
+    distractorsList = currentWord.distractors;
+  }
+
+  const choices = shuffleArray([currentWord.pinyin, ...distractorsList]);
 
   optionsGrid.innerHTML = "";
   choices.forEach(pinyinText => {
@@ -233,6 +287,7 @@ function handleAnswer(selectedButton, selectedPinyin) {
     playSoundEffect("correct");
   } else {
     lives--;
+    wrongWords.push(currentWord);
     selectedButton.classList.add("wrong-choice");
     feedbackBanner.className = "feedback-banner wrong";
     feedbackBanner.textContent = `✘ Salah! Jawaban tepat: ${currentWord.pinyin} (${currentWord.meaning})`;
@@ -253,7 +308,35 @@ function handleAnswer(selectedButton, selectedPinyin) {
     } else {
       loadNextQuestion();
     }
-  }, 1500);
+  }, 2000);
+}
+
+function renderWrongWords() {
+  wrongWordsList.innerHTML = "";
+
+  wrongWords.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "wrong-word-item";
+
+    card.innerHTML = `
+      <div class="wrong-word-left">
+        <span class="wrong-hanzi">${item.hanzi}</span>
+        <div class="wrong-details">
+          <span class="wrong-pinyin">
+            ${item.pinyin}
+            <span class="wrong-level-pill">HSK ${item.level}</span>
+          </span>
+          <span class="wrong-meaning">${item.meaning}</span>
+        </div>
+      </div>
+      <button class="btn-mini-audio" title="Dengar Pelafalan ${item.hanzi}">🔊</button>
+    `;
+
+    const audioBtn = card.querySelector(".btn-mini-audio");
+    audioBtn.addEventListener("click", () => speakHanzi(item.hanzi));
+
+    wrongWordsList.appendChild(card);
+  });
 }
 
 function triggerGameOver() {
@@ -269,9 +352,10 @@ function triggerGameOver() {
   } else if (correctScore >= 7) {
     rankMessage.textContent = "Bagus! Terus latih kepekaan nada Pinyin Anda.";
   } else {
-    rankMessage.textContent = "Jangan menyerah! Dengarkan tombol suara untuk menghafal nada.";
+    rankMessage.textContent = "Jangan menyerah! Dengarkan ulang kata di bawah untuk menghafal nadanya.";
   }
 
+  renderWrongWords();
   showScreen(gameoverScreen);
 }
 
@@ -282,6 +366,9 @@ function returnToHome() {
 }
 
 // ==================== EVENT LISTENERS ====================
+// BARU: Update angka jumlah kata setiap kali pilihan level HSK diganti
+levelSelect.addEventListener("change", updateStartButtonText);
+
 btnStart.addEventListener("click", startGame);
 document.getElementById("btn-restart").addEventListener("click", startGame);
 document.getElementById("btn-home").addEventListener("click", returnToHome);
