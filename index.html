@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HANZI NEXUS // Tebak Pinyin HSK 1–4</title>
+  <title>HANZI NEXUS // Tebak Pinyin & Tulis Hanzi HSK 1–4</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
         <div class="badge-top">SYSTEM READY // HSK 1–4 MODULE</div>
         <h1 class="glitch-title">HANZI NEXUS</h1>
         <p class="subtitle">
-          Uji ketepatan nada dan pelafalan Pinyin kosakata Mandarin tingkat HSK 1 hingga HSK 4.
+          Latih ketepatan nada Pinyin dan kemampuan menulis karakter Hanzi tingkat HSK 1 hingga HSK 4.
         </p>
 
         <!-- Pilihan filter level HSK -->
@@ -32,27 +32,28 @@
           </select>
         </div>
 
-        <!-- BARU: Pilihan Mode Kesulitan -->
+        <!-- Pilihan Mode Permainan -->
         <div class="level-selector">
-          <label for="difficulty-select">Pilih Tingkat Kesulitan:</label>
+          <label for="difficulty-select">Pilih Mode Permainan:</label>
           <select id="difficulty-select">
-            <option value="easy" selected>Easy (Pengecoh Kata Acak)</option>
-            <option value="hard">Hard (Pengecoh Nada Mirip)</option>
+            <option value="easy" selected>Tebak Pinyin — Easy (Pengecoh Acak)</option>
+            <option value="hard">Tebak Pinyin — Hard (Pengecoh Nada Mirip)</option>
+            <option value="write">Tulis Hanzi — Ketik Karakter Mandarin</option>
           </select>
         </div>
 
         <div class="rules-grid">
           <div class="rule-item">
             <span class="rule-icon">⚡</span>
-            <span><strong>3 Kesempatan:</strong> Salah tebak mengurangi 1 energi.</span>
+            <span><strong>3 Kesempatan:</strong> Salah jawab atau ganti soal mengurangi 1 energi.</span>
           </div>
           <div class="rule-item">
-            <span class="rule-icon">🔊</span>
-            <span><strong>Audio Mandarin:</strong> Dengarkan pelafalan asli Hanzi.</span>
+            <span class="rule-icon">⌨️</span>
+            <span><strong>Mode Tulis Hanzi:</strong> Ketik karakter Mandarin dari arti kata.</span>
           </div>
           <div class="rule-item">
-            <span class="rule-icon">⏱️</span>
-            <span><strong>Timer & Skor:</strong> Pantau durasi dan jawaban benar.</span>
+            <span class="rule-icon">🎯</span>
+            <span><strong>Skala Nilai 100:</strong> Selesaikan seluruh soal untuk nilai maksimal.</span>
           </div>
         </div>
 
@@ -100,7 +101,7 @@
         <main class="arena-panel glass-panel">
           <div class="question-meta">
             <span id="word-level-info">MATERI: HSK 4</span>
-            <span class="shortcut-hint">Tekan Spasi untuk Suara Hanzi</span>
+            <span id="progress-info" class="shortcut-hint">Soal 1 dari 32</span>
           </div>
 
           <div class="hanzi-stage">
@@ -114,31 +115,61 @@
             Pilih Pinyin yang tepat untuk karakter di atas
           </div>
 
+          <!-- AREA OPSI PILIHAN GANDA (Mode Easy & Hard) -->
           <div id="options-grid" class="options-grid">
             <!-- Tombol opsi diisi otomatis oleh script.js -->
+          </div>
+
+          <!-- AREA INPUT KEYBOARD (Mode Tulis Hanzi) -->
+          <div id="write-area" class="write-area hidden">
+            <input
+              type="text"
+              id="hanzi-input"
+              class="hanzi-input"
+              placeholder="Ketik Hanzi di sini..."
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <div class="write-actions">
+              <button id="btn-submit-hanzi" class="btn-primary">KIRIM JAWABAN</button>
+              <button id="btn-skip-word" class="btn-skip" title="Ganti ke soal berikutnya (-1 Nyawa)">
+                ⏭ Ganti Soal (-1 ❤️)
+              </button>
+            </div>
           </div>
         </main>
       </div>
     </section>
 
-    <!-- ==================== 3. LAYAR GAME OVER ==================== -->
+    <!-- ==================== 3. LAYAR HASIL AKHIR / GAME OVER ==================== -->
     <section id="gameover-screen" class="screen">
       <div class="gameover-card glass-panel">
-        <div class="badge-danger">ENERGI HABIS // SIMULASI SELESAI</div>
-        <h2 class="gameover-title">GAME OVER</h2>
+        <div id="end-badge" class="badge-danger">ENERGI HABIS // SIMULASI SELESAI</div>
+        <h2 id="end-title" class="gameover-title">GAME OVER</h2>
         <p id="rank-message" class="rank-text">Evaluasi Selesai</p>
 
+        <!-- 4 Kotak Statistik Hasil Akhir -->
         <div class="final-stats">
           <div class="final-box">
-            <span>Total Jawaban Benar</span>
-            <strong id="final-score" class="cyan-glow">0</strong>
+            <span>Nilai Akhir</span>
+            <strong id="final-grade" class="cyan-glow">0 / 100</strong>
           </div>
           <div class="final-box">
-            <span>Total Waktu Bermain</span>
+            <span>Soal Dijawab</span>
+            <strong id="final-answered">0 / 0</strong>
+          </div>
+          <div class="final-box">
+            <span>Jawaban Benar</span>
+            <strong id="final-score" class="green-glow">0</strong>
+          </div>
+          <div class="final-box">
+            <span>Waktu Bermain</span>
             <strong id="final-time">00:00</strong>
           </div>
         </div>
 
+        <!-- Daftar Evaluasi Kata yang Salah / Dilewati -->
         <div class="review-section">
           <h3 class="review-title">📋 KATA YANG PERLU DIPELAJARI ULANG</h3>
           <div id="wrong-words-list" class="wrong-words-list">

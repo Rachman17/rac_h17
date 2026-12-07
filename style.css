@@ -8,6 +8,7 @@
     --neon-purple: #a855f7;
     --neon-pink: #ff2a85;
     --neon-green: #00ff9d;
+    --neon-amber: #fbbf24;
     --text-main: #e2e8f0;
     --text-muted: #94a3b8;
   }
@@ -24,6 +25,10 @@
     color: var(--text-main);
     min-height: 100vh;
     overflow-x: hidden;
+  }
+  
+  .hidden {
+    display: none !important;
   }
   
   /* ==================== BACKGROUND FUTURISTIC GRID ==================== */
@@ -82,20 +87,27 @@
   }
   
   /* ==================== LAYAR HOME ==================== */
-  .home-card, .gameover-card {
+  .home-card {
     max-width: 560px;
     width: 100%;
     padding: 36px;
     text-align: center;
   }
   
-  .badge-top, .badge-danger {
+  .gameover-card {
+    max-width: 640px;
+    width: 100%;
+    padding: 30px 36px;
+    text-align: center;
+  }
+  
+  .badge-top, .badge-danger, .badge-success {
     display: inline-block;
     font-size: 0.78rem;
     letter-spacing: 2px;
     padding: 6px 14px;
     border-radius: 999px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
     font-weight: 700;
   }
   
@@ -109,6 +121,12 @@
     background: rgba(255, 42, 133, 0.15);
     color: var(--neon-pink);
     border: 1px solid var(--neon-pink);
+  }
+  
+  .badge-success {
+    background: rgba(0, 255, 157, 0.15);
+    color: var(--neon-green);
+    border: 1px solid var(--neon-green);
   }
   
   .glitch-title {
@@ -127,7 +145,7 @@
   }
   
   .level-selector {
-    margin-bottom: 22px;
+    margin-bottom: 18px;
     text-align: left;
   }
   
@@ -155,7 +173,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 28px;
+    margin-bottom: 26px;
     text-align: left;
   }
   
@@ -185,9 +203,14 @@
     transition: transform 0.18s ease, box-shadow 0.18s ease;
   }
   
-  .btn-primary:hover {
+  .btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 0 28px rgba(0, 243, 255, 0.7);
+  }
+  
+  .btn-primary:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
   
   .btn-secondary {
@@ -206,13 +229,35 @@
     background: rgba(0, 243, 255, 0.1);
   }
   
+  .btn-skip {
+    padding: 15px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--neon-amber);
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-skip:hover:not(:disabled) {
+    background: rgba(251, 191, 36, 0.25);
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+  }
+  
+  .btn-skip:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  
   /* ==================== TAMPILAN FULL DESKTOP (MIN-WIDTH: 769PX) ==================== */
   .game-layout {
     width: 100%;
     max-width: 1360px;
-    height: calc(100vh - 40px); /* Mengisi penuh layar desktop */
+    height: calc(100vh - 40px);
     display: grid;
-    grid-template-columns: 320px 1fr; /* Sidebar kiri + Arena luas kanan */
+    grid-template-columns: 320px 1fr;
     gap: 24px;
   }
   
@@ -298,6 +343,11 @@
     text-shadow: 0 0 14px rgba(0, 243, 255, 0.6);
   }
   
+  .green-glow {
+    color: var(--neon-green);
+    text-shadow: 0 0 14px rgba(0, 255, 157, 0.5);
+  }
+  
   .audio-controls .btn-secondary {
     width: 100%;
   }
@@ -321,7 +371,7 @@
   
   .shortcut-hint {
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
   
   .hanzi-stage {
@@ -331,6 +381,7 @@
     justify-content: center;
     gap: 16px;
     margin: 10px 0;
+    text-align: center;
   }
   
   .hanzi-text {
@@ -338,8 +389,17 @@
     font-weight: 700;
     color: #ffffff;
     text-shadow: 0 0 28px rgba(0, 243, 255, 0.55);
-    line-height: 1.1;
+    line-height: 1.15;
     user-select: none;
+  }
+  
+  /* Ukuran khusus saat menampilkan arti bahasa Indonesia pada mode Tulis Hanzi */
+  .hanzi-text.meaning-prompt {
+    font-size: 2.7rem;
+    color: #ffffff;
+    padding: 8px 20px;
+    max-width: 720px;
+    text-shadow: 0 0 20px rgba(0, 243, 255, 0.45);
   }
   
   .btn-audio {
@@ -390,7 +450,7 @@
     font-weight: 600;
   }
   
-  /* Grid 2x2 di Desktop */
+  /* Grid 2x2 di Desktop (Mode Easy & Hard) */
   .options-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -433,42 +493,193 @@
     cursor: default;
   }
   
-  /* ==================== GAME OVER ==================== */
+  /* ==================== AREA INPUT MODE TULIS HANZI ==================== */
+  .write-area {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  
+  .hanzi-input {
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    border: 2px solid rgba(0, 243, 255, 0.45);
+    background: rgba(6, 10, 22, 0.92);
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .hanzi-input::placeholder {
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  
+  .hanzi-input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 22px rgba(0, 243, 255, 0.35);
+  }
+  
+  .write-actions {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 12px;
+  }
+  
+  /* ==================== GAME OVER & DAFTAR EVALUASI SALAH ==================== */
   .gameover-title {
-    font-size: 2.5rem;
+    font-size: 2.3rem;
     letter-spacing: 3px;
     color: var(--neon-pink);
     text-shadow: 0 0 20px rgba(255, 42, 133, 0.6);
-    margin-bottom: 8px;
+    margin-bottom: 6px;
+  }
+  
+  .complete-title {
+    font-size: 2.3rem;
+    letter-spacing: 3px;
+    color: var(--neon-green);
+    text-shadow: 0 0 20px rgba(0, 255, 157, 0.6);
+    margin-bottom: 6px;
   }
   
   .rank-text {
     color: var(--text-muted);
-    margin-bottom: 24px;
+    margin-bottom: 18px;
   }
   
   .final-stats {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-bottom: 26px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
   
   .final-box {
     background: rgba(255, 255, 255, 0.04);
-    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 12px;
     border-radius: 12px;
   }
   
   .final-box span {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   
   .final-box strong {
-    font-size: 1.8rem;
+    font-size: 1.55rem;
+  }
+  
+  .review-section {
+    text-align: left;
+    margin-bottom: 20px;
+    background: rgba(6, 10, 22, 0.6);
+    border: 1px solid rgba(0, 243, 255, 0.22);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  
+  .review-title {
+    font-size: 0.82rem;
+    letter-spacing: 1.2px;
+    color: #ff85b8;
+    margin-bottom: 12px;
+  }
+  
+  .wrong-words-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  
+  .empty-review-msg {
+    text-align: center;
+    color: var(--neon-green);
+    font-size: 0.92rem;
+    padding: 12px 0;
+  }
+  
+  .wrong-word-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  
+  .wrong-word-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .wrong-hanzi {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+    min-width: 68px;
+  }
+  
+  .wrong-details {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  
+  .wrong-pinyin {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--neon-cyan);
+  }
+  
+  .wrong-meaning {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  
+  .wrong-level-pill {
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  
+  .btn-mini-audio {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--neon-cyan);
+    background: rgba(0, 243, 255, 0.12);
+    color: var(--neon-cyan);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+  
+  .btn-mini-audio:hover {
+    background: var(--neon-cyan);
+    color: #050914;
   }
   
   .gameover-actions {
@@ -484,11 +695,18 @@
       align-items: flex-start;
     }
   
+    .home-card, .gameover-card {
+      padding: 22px 18px;
+    }
+  
     .glitch-title {
       font-size: 2rem;
     }
   
-    /* Ubah dari 2 kolom desktop menjadi tumpukan vertikal ringkas di HP */
+    .gameover-title, .complete-title {
+      font-size: 1.85rem;
+    }
+  
     .game-layout {
       height: auto;
       min-height: calc(100vh - 24px);
@@ -555,15 +773,15 @@
       gap: 14px;
     }
   
-    .shortcut-hint {
-      display: none; /* Sembunyikan petunjuk keyboard di HP */
-    }
-  
     .hanzi-text {
       font-size: 4.2rem;
     }
   
-    /* Pilihan menjadi 1 kolom vertikal agar mudah ditekan ibu jari di HP */
+    .hanzi-text.meaning-prompt {
+      font-size: 1.75rem;
+      padding: 6px 10px;
+    }
+  
     .options-grid {
       grid-template-columns: 1fr;
       gap: 10px;
@@ -572,5 +790,23 @@
     .option-btn {
       padding: 15px;
       font-size: 1.25rem;
+    }
+  
+    .hanzi-input {
+      font-size: 1.75rem;
+      padding: 14px;
+    }
+  
+    .write-actions {
+      grid-template-columns: 1fr;
+    }
+  
+    .final-box strong {
+      font-size: 1.3rem;
+    }
+  
+    .wrong-hanzi {
+      font-size: 1.5rem;
+      min-width: 54px;
     }
   }

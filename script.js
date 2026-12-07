@@ -2,6 +2,8 @@
 let vocabularyBank = []; // Diisi otomatis dari kosakata.json
 let lives = 3;
 let correctScore = 0;
+let answeredCount = 0;
+let totalQuestions = 0;
 let elapsedSeconds = 0;
 let timerInterval = null;
 let currentWord = null;
@@ -23,13 +25,20 @@ const livesDisplay = document.getElementById("lives-display");
 const timerDisplay = document.getElementById("timer-display");
 const scoreDisplay = document.getElementById("score-display");
 const wordLevelInfo = document.getElementById("word-level-info");
+const progressInfo = document.getElementById("progress-info");
 const hanziDisplay = document.getElementById("hanzi-display");
 const feedbackBanner = document.getElementById("feedback-banner");
 const optionsGrid = document.getElementById("options-grid");
 const btnToggleSfx = document.getElementById("btn-toggle-sfx");
 const wrongWordsList = document.getElementById("wrong-words-list");
 
-// ==================== BARU: HITUNG JUMLAH KATA SESUAI LEVEL HSK ====================
+// Elemen khusus mode Tulis Hanzi
+const writeArea = document.getElementById("write-area");
+const hanziInput = document.getElementById("hanzi-input");
+const btnSubmitHanzi = document.getElementById("btn-submit-hanzi");
+const btnSkipWord = document.getElementById("btn-skip-word");
+
+// ==================== HITUNG JUMLAH KATA SESUAI LEVEL HSK ====================
 function updateStartButtonText() {
   if (vocabularyBank.length === 0) return;
 
@@ -65,14 +74,12 @@ async function loadVocabulary() {
     }
 
     vocabularyBank = await response.json();
-
-    // Tampilkan jumlah kata sesuai opsi HSK yang sedang terpilih
     updateStartButtonText();
   } catch (error) {
-    console.error("Gagal memuat bank_kosakata.json:", error);
+    console.error("Gagal memuat kosakata.json:", error);
     btnStart.textContent = "GAGAL MEMUAT DATA";
     alert(
-      "File bank_kosakata.json gagal dimuat.\n\n" +
+      "File kosakata.json gagal dimuat.\n\n" +
       "Pastikan kamu menjalankan index.html menggunakan Live Server di VS Code."
     );
   }
@@ -135,10 +142,25 @@ function playSoundEffect(type) {
       osc.start(now);
       osc.stop(now + 0.65);
       break;
+
+    case "complete":
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.12);
+      osc.frequency.setValueAtTime(783.99, now + 0.24);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now);
+      osc.stop(now + 0.55);
+      break;
   }
 }
 
 // ==================== FUNGSI BANTUAN ====================
+function isWriteMode() {
+  return difficultySelect.value === "write";
+}
+
 function shuffleArray(array) {
   const cloned = [...array];
   for (let i = cloned.length - 1; i > 0; i--) {
@@ -194,7 +216,10 @@ function getEasyDistractors(targetWord) {
 // ==================== LOGIKA ALUR PERMAINAN ====================
 function buildQuestionPool() {
   const selectedLevel = levelSelect.value;
-  const modeLabel = difficultySelect.value.toUpperCase();
+  let modeLabel = difficultySelect.value.toUpperCase();
+  if (isWriteMode()) {
+    modeLabel = "TULIS HANZI";
+  }
 
   if (selectedLevel === "all") {
     currentLevelBadge.textContent = `HSK 1–4 • ${modeLabel}`;
@@ -205,6 +230,8 @@ function buildQuestionPool() {
     const filtered = vocabularyBank.filter(item => item.level === levelNum);
     questionPool = shuffleArray(filtered);
   }
+
+  totalQuestions = questionPool.length;
 }
 
 function startTimer() {
@@ -227,6 +254,7 @@ function startGame() {
 
   lives = 3;
   correctScore = 0;
+  answeredCount = 0;
   wrongWords = [];
   isAnswering = false;
 
@@ -241,40 +269,66 @@ function loadNextQuestion() {
   isAnswering = false;
 
   if (questionPool.length === 0) {
-    buildQuestionPool();
+    triggerEndGame();
+    return;
   }
 
   currentWord = questionPool.pop();
-
-  hanziDisplay.textContent = currentWord.hanzi;
-  wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (${difficultySelect.value.toUpperCase()})`;
+  progressInfo.textContent = `Soal ${answeredCount + 1} dari ${totalQuestions}`;
   feedbackBanner.className = "feedback-banner";
-  feedbackBanner.textContent = "Pilih Pinyin yang tepat untuk karakter di atas";
 
-  let distractorsList = [];
-  if (difficultySelect.value === "easy") {
-    distractorsList = getEasyDistractors(currentWord);
+  if (isWriteMode()) {
+    // --- TAMPILAN MODE TULIS HANZI ---
+    wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (TULIS HANZI)`;
+    hanziDisplay.classList.add("meaning-prompt");
+    hanziDisplay.textContent = currentWord.meaning;
+    feedbackBanner.textContent = "Ketik karakter Hanzi yang sesuai dengan arti di atas";
+
+    optionsGrid.classList.add("hidden");
+    writeArea.classList.remove("hidden");
+
+    hanziInput.value = "";
+    hanziInput.disabled = false;
+    btnSubmitHanzi.disabled = false;
+    btnSkipWord.disabled = false;
+    hanziInput.focus();
   } else {
-    distractorsList = currentWord.distractors;
+    // --- TAMPILAN MODE TEBAK PINYIN (EASY & HARD) ---
+    wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (${difficultySelect.value.toUpperCase()})`;
+    hanziDisplay.classList.remove("meaning-prompt");
+    hanziDisplay.textContent = currentWord.hanzi;
+    feedbackBanner.textContent = "Pilih Pinyin yang tepat untuk karakter di atas";
+
+    writeArea.classList.add("hidden");
+    optionsGrid.classList.remove("hidden");
+
+    let distractorsList = [];
+    if (difficultySelect.value === "easy") {
+      distractorsList = getEasyDistractors(currentWord);
+    } else {
+      distractorsList = currentWord.distractors;
+    }
+
+    const choices = shuffleArray([currentWord.pinyin, ...distractorsList]);
+
+    optionsGrid.innerHTML = "";
+    choices.forEach(pinyinText => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.textContent = pinyinText;
+      btn.addEventListener("click", () => handleAnswer(btn, pinyinText));
+      optionsGrid.appendChild(btn);
+    });
+
+    speakHanzi(currentWord.hanzi);
   }
-
-  const choices = shuffleArray([currentWord.pinyin, ...distractorsList]);
-
-  optionsGrid.innerHTML = "";
-  choices.forEach(pinyinText => {
-    const btn = document.createElement("button");
-    btn.className = "option-btn";
-    btn.textContent = pinyinText;
-    btn.addEventListener("click", () => handleAnswer(btn, pinyinText));
-    optionsGrid.appendChild(btn);
-  });
-
-  speakHanzi(currentWord.hanzi);
 }
 
+// ==================== PENANGANAN JAWABAN MODE PILIHAN GANDA ====================
 function handleAnswer(selectedButton, selectedPinyin) {
   if (isAnswering) return;
   isAnswering = true;
+  answeredCount++;
 
   const allButtons = document.querySelectorAll(".option-btn");
   allButtons.forEach(btn => (btn.disabled = true));
@@ -303,16 +357,99 @@ function handleAnswer(selectedButton, selectedPinyin) {
   updateHUD();
 
   setTimeout(() => {
-    if (lives <= 0) {
-      triggerGameOver();
+    if (lives <= 0 || questionPool.length === 0) {
+      triggerEndGame();
     } else {
       loadNextQuestion();
     }
-  }, 2000);
+  }, 1500);
 }
 
+// ==================== PENANGANAN JAWABAN & GANTI SOAL MODE TULIS HANZI ====================
+function handleWriteSubmit() {
+  if (isAnswering || !isWriteMode()) return;
+
+  // Hapus spasi berlebih jika keyboard HP menyisipkan spasi antar karakter Hanzi
+  const userAnswer = hanziInput.value.replace(/\s+/g, "").trim();
+
+  if (userAnswer === "") {
+    feedbackBanner.className = "feedback-banner wrong";
+    feedbackBanner.textContent = "Ketik karakter Hanzi terlebih dahulu sebelum mengirim!";
+    hanziInput.focus();
+    return;
+  }
+
+  isAnswering = true;
+  answeredCount++;
+  hanziInput.disabled = true;
+  btnSubmitHanzi.disabled = true;
+  btnSkipWord.disabled = true;
+
+  if (userAnswer === currentWord.hanzi) {
+    correctScore++;
+    feedbackBanner.className = "feedback-banner correct";
+    feedbackBanner.textContent = `✔ Tepat! "${currentWord.hanzi}" (${currentWord.pinyin}) = ${currentWord.meaning}`;
+    playSoundEffect("correct");
+  } else {
+    lives--;
+    wrongWords.push(currentWord);
+    feedbackBanner.className = "feedback-banner wrong";
+    feedbackBanner.textContent = `✘ Kurang tepat! Jawaban benar: ${currentWord.hanzi} (${currentWord.pinyin})`;
+    playSoundEffect("wrong");
+  }
+
+  // Bacakan pelafalan kata setelah menjawab agar memperkuat ingatan
+  speakHanzi(currentWord.hanzi);
+  updateHUD();
+
+  setTimeout(() => {
+    if (lives <= 0 || questionPool.length === 0) {
+      triggerEndGame();
+    } else {
+      loadNextQuestion();
+    }
+  }, 1600);
+}
+
+function handleSkipWord() {
+  if (isAnswering || !isWriteMode()) return;
+
+  isAnswering = true;
+  answeredCount++;
+  lives--;
+  wrongWords.push(currentWord);
+
+  hanziInput.disabled = true;
+  btnSubmitHanzi.disabled = true;
+  btnSkipWord.disabled = true;
+
+  feedbackBanner.className = "feedback-banner wrong";
+  feedbackBanner.textContent = `⏭ Soal diganti (-1 ❤️)! Jawaban: ${currentWord.hanzi} (${currentWord.pinyin})`;
+  playSoundEffect("wrong");
+  speakHanzi(currentWord.hanzi);
+  updateHUD();
+
+  setTimeout(() => {
+    if (lives <= 0 || questionPool.length === 0) {
+      triggerEndGame();
+    } else {
+      loadNextQuestion();
+    }
+  }, 1600);
+}
+
+// ==================== LAYAR EVALUASI AKHIR ====================
 function renderWrongWords() {
   wrongWordsList.innerHTML = "";
+
+  if (wrongWords.length === 0) {
+    wrongWordsList.innerHTML = `
+      <p class="empty-review-msg">
+        🎉 Luar biasa! Semua soal berhasil dijawab tanpa kesalahan.
+      </p>
+    `;
+    return;
+  }
 
   wrongWords.forEach(item => {
     const card = document.createElement("div");
@@ -339,20 +476,43 @@ function renderWrongWords() {
   });
 }
 
-function triggerGameOver() {
+function triggerEndGame() {
   stopTimer();
-  playSoundEffect("gameover");
 
-  document.getElementById("final-score").textContent = correctScore;
+  const finalGrade =
+    totalQuestions > 0 ? Math.round((correctScore / totalQuestions) * 100) : 0;
+
+  const endBadge = document.getElementById("end-badge");
+  const endTitle = document.getElementById("end-title");
+  const rankMessage = document.getElementById("rank-message");
+
+  if (lives <= 0) {
+    playSoundEffect("gameover");
+    endBadge.className = "badge-danger";
+    endBadge.textContent = "ENERGI HABIS // SIMULASI BERHENTI";
+    endTitle.className = "gameover-title";
+    endTitle.textContent = "GAME OVER";
+  } else {
+    playSoundEffect("complete");
+    endBadge.className = "badge-success";
+    endBadge.textContent = "SELURUH SOAL SELESAI // MISI TUNTAS";
+    endTitle.className = "complete-title";
+    endTitle.textContent = "SIMULASI SELESAI";
+  }
+
+  document.getElementById("final-grade").textContent = `${finalGrade} / 100`;
+  document.getElementById("final-answered").textContent = `${answeredCount} / ${totalQuestions}`;
+  document.getElementById("final-score").textContent = `${correctScore} Benar`;
   document.getElementById("final-time").textContent = formatTime(elapsedSeconds);
 
-  const rankMessage = document.getElementById("rank-message");
-  if (correctScore >= 15) {
-    rankMessage.textContent = "Luar biasa! Penguasaan nada HSK Anda sangat tajam.";
-  } else if (correctScore >= 7) {
-    rankMessage.textContent = "Bagus! Terus latih kepekaan nada Pinyin Anda.";
+  if (finalGrade >= 85) {
+    rankMessage.textContent = "Sangat memuaskan! Penguasaan kosakata HSK Anda sudah sangat kuat.";
+  } else if (finalGrade >= 70) {
+    rankMessage.textContent = "Bagus! Sedikit lagi mencapai penguasaan penuh pada level ini.";
+  } else if (finalGrade >= 50) {
+    rankMessage.textContent = "Cukup baik! Pelajari ulang daftar kata di bawah untuk meningkatkan nilai.";
   } else {
-    rankMessage.textContent = "Jangan menyerah! Dengarkan ulang kata di bawah untuk menghafal nadanya.";
+    rankMessage.textContent = "Jangan menyerah! Gunakan tombol suara untuk melatih ingatan kata.";
   }
 
   renderWrongWords();
@@ -366,7 +526,6 @@ function returnToHome() {
 }
 
 // ==================== EVENT LISTENERS ====================
-// BARU: Update angka jumlah kata setiap kali pilihan level HSK diganti
 levelSelect.addEventListener("change", updateStartButtonText);
 
 btnStart.addEventListener("click", startGame);
@@ -383,8 +542,25 @@ btnToggleSfx.addEventListener("click", () => {
   btnToggleSfx.textContent = sfxEnabled ? "🔔 Efek Suara: ON" : "🔕 Efek Suara: OFF";
 });
 
+// Event tombol Kirim Jawaban & Ganti Soal pada Mode Tulis Hanzi
+btnSubmitHanzi.addEventListener("click", handleWriteSubmit);
+btnSkipWord.addEventListener("click", handleSkipWord);
+
+// Tekan Enter di kolom input untuk mengirim Hanzi (aman untuk keyboard IME Mandarin)
+hanziInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    handleWriteSubmit();
+  }
+});
+
+// Shortcut Spasi hanya aktif di luar kotak input teks
 document.addEventListener("keydown", event => {
-  if (event.code === "Space" && gameScreen.classList.contains("active")) {
+  if (
+    event.code === "Space" &&
+    gameScreen.classList.contains("active") &&
+    document.activeElement !== hanziInput
+  ) {
     event.preventDefault();
     if (currentWord) speakHanzi(currentWord.hanzi);
   }
