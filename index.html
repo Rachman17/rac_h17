@@ -57,7 +57,13 @@
           </div>
         </div>
 
-        <button id="btn-start" class="btn-primary">MULAI SIMULASI</button>
+        <!-- Tombol Mulai & Tombol Buka Library -->
+        <div class="home-actions">
+          <button id="btn-start" class="btn-primary">MULAI SIMULASI</button>
+          <button id="btn-open-library" class="btn-library" disabled>
+            📚 LIHAT LIBRARY KOSAKATA
+          </button>
+        </div>
       </div>
     </section>
 
@@ -184,6 +190,44 @@
       </div>
     </section>
   </div>
+
+  <!-- ==================== 4. SIDEBAR LIBRARY KOSAKATA ==================== -->
+  <div id="library-backdrop" class="library-backdrop"></div>
+  <aside id="library-sidebar" class="library-sidebar" aria-hidden="true">
+    <div class="library-header">
+      <div>
+        <span class="library-subtitle">DATABASE MATERI</span>
+        <h2 class="library-title">📚 LIBRARY KOSAKATA</h2>
+      </div>
+      <button id="btn-close-library" class="btn-close-library" title="Tutup Library">✕</button>
+    </div>
+
+    <!-- Tab Filter Tingkatan HSK -->
+    <div class="library-tabs" id="library-tabs">
+      <button class="lib-tab active" data-level="all">Semua</button>
+      <button class="lib-tab" data-level="1">HSK 1</button>
+      <button class="lib-tab" data-level="2">HSK 2</button>
+      <button class="lib-tab" data-level="3">HSK 3</button>
+      <button class="lib-tab" data-level="4">HSK 4</button>
+    </div>
+
+    <!-- Pencarian Cepat Hanzi / Pinyin / Arti -->
+    <div class="library-search-box">
+      <input
+        type="text"
+        id="library-search"
+        class="library-search-input"
+        placeholder="Cari Hanzi, Pinyin, atau arti kata..."
+        autocomplete="off"
+      />
+      <span id="library-count-info" class="library-count-info">Menampilkan 0 kata</span>
+    </div>
+
+    <!-- Daftar Kartu Kosakata -->
+    <div id="library-list" class="library-list">
+      <!-- Diisi otomatis oleh script.js -->
+    </div>
+  </aside>
 
   <script src="script.js"></script>
 </body>

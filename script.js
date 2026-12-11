@@ -11,6 +11,7 @@ let questionPool = [];
 let wrongWords = [];
 let isAnswering = false;
 let sfxEnabled = true;
+let activeLibraryLevel = "all"; // Filter level aktif pada sidebar library
 
 // ==================== REFERENSI ELEMEN DOM ====================
 const homeScreen = document.getElementById("home-screen");
@@ -18,6 +19,7 @@ const gameScreen = document.getElementById("game-screen");
 const gameoverScreen = document.getElementById("gameover-screen");
 
 const btnStart = document.getElementById("btn-start");
+const btnOpenLibrary = document.getElementById("btn-open-library");
 const levelSelect = document.getElementById("hsk-level");
 const difficultySelect = document.getElementById("difficulty-select");
 const currentLevelBadge = document.getElementById("current-level-badge");
@@ -37,6 +39,15 @@ const writeArea = document.getElementById("write-area");
 const hanziInput = document.getElementById("hanzi-input");
 const btnSubmitHanzi = document.getElementById("btn-submit-hanzi");
 const btnSkipWord = document.getElementById("btn-skip-word");
+
+// Elemen khusus Sidebar Library
+const librarySidebar = document.getElementById("library-sidebar");
+const libraryBackdrop = document.getElementById("library-backdrop");
+const btnCloseLibrary = document.getElementById("btn-close-library");
+const libraryTabs = document.querySelectorAll(".lib-tab");
+const librarySearch = document.getElementById("library-search");
+const libraryCountInfo = document.getElementById("library-count-info");
+const libraryList = document.getElementById("library-list");
 
 // ==================== HITUNG JUMLAH KATA SESUAI LEVEL HSK ====================
 function updateStartButtonText() {
@@ -75,6 +86,10 @@ async function loadVocabulary() {
 
     vocabularyBank = await response.json();
     updateStartButtonText();
+
+    // Aktifkan tombol Library setelah kosakata berhasil dimuat
+    btnOpenLibrary.disabled = false;
+    btnOpenLibrary.textContent = `📚 LIHAT LIBRARY (${vocabularyBank.length} KATA)`;
   } catch (error) {
     console.error("Gagal memuat kosakata.json:", error);
     btnStart.textContent = "GAGAL MEMUAT DATA";
@@ -83,6 +98,104 @@ async function loadVocabulary() {
       "Pastikan kamu menjalankan index.html menggunakan Live Server di VS Code."
     );
   }
+}
+
+// ==================== SIDEBAR LIBRARY KOSAKATA ====================
+function normalizePinyin(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function setActiveLibraryTab(levelValue) {
+  activeLibraryLevel = levelValue;
+  libraryTabs.forEach(tab => {
+    tab.classList.toggle("active", tab.dataset.level === levelValue);
+  });
+}
+
+function renderLibrary() {
+  const keyword = librarySearch.value.trim().toLowerCase();
+  const normalizedKeyword = normalizePinyin(keyword);
+
+  // 1. Saring berdasarkan tab level HSK
+  let filtered = vocabularyBank;
+  if (activeLibraryLevel !== "all") {
+    const levelNum = Number(activeLibraryLevel);
+    filtered = filtered.filter(item => item.level === levelNum);
+  }
+
+  // 2. Saring berdasarkan kata kunci pencarian (Hanzi, Pinyin, atau Arti)
+  if (keyword !== "") {
+    filtered = filtered.filter(item => {
+      const matchHanzi = item.hanzi.includes(keyword);
+      const matchPinyin =
+        item.pinyin.toLowerCase().includes(keyword) ||
+        normalizePinyin(item.pinyin).includes(normalizedKeyword);
+      const matchMeaning = item.meaning.toLowerCase().includes(keyword);
+      return matchHanzi || matchPinyin || matchMeaning;
+    });
+  }
+
+  const labelLevel =
+    activeLibraryLevel === "all" ? "Semua Level HSK 1–4" : `HSK ${activeLibraryLevel}`;
+  libraryCountInfo.textContent = `Menampilkan ${filtered.length} kosakata (${labelLevel})`;
+
+  libraryList.innerHTML = "";
+
+  if (filtered.length === 0) {
+    libraryList.innerHTML = `
+      <div class="library-empty">
+        Kosakata tidak ditemukan untuk filter atau kata kunci tersebut.
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "wrong-word-item";
+
+    card.innerHTML = `
+      <div class="wrong-word-left">
+        <span class="wrong-hanzi">${item.hanzi}</span>
+        <div class="wrong-details">
+          <span class="wrong-pinyin">
+            ${item.pinyin}
+            <span class="wrong-level-pill">HSK ${item.level}</span>
+          </span>
+          <span class="wrong-meaning">${item.meaning}</span>
+        </div>
+      </div>
+      <button class="btn-mini-audio" title="Dengar Pelafalan ${item.hanzi}">🔊</button>
+    `;
+
+    const audioBtn = card.querySelector(".btn-mini-audio");
+    audioBtn.addEventListener("click", () => speakHanzi(item.hanzi));
+
+    libraryList.appendChild(card);
+  });
+}
+
+function openLibrary() {
+  if (vocabularyBank.length === 0) return;
+
+  // Sinkronkan tab awal dengan pilihan level HSK pada halaman depan
+  setActiveLibraryTab(levelSelect.value);
+  librarySearch.value = "";
+  renderLibrary();
+
+  librarySidebar.classList.add("open");
+  libraryBackdrop.classList.add("open");
+  librarySidebar.setAttribute("aria-hidden", "false");
+}
+
+function closeLibrary() {
+  librarySidebar.classList.remove("open");
+  libraryBackdrop.classList.remove("open");
+  librarySidebar.setAttribute("aria-hidden", "true");
+  window.speechSynthesis.cancel();
 }
 
 // ==================== SISTEM SUARA (WEB SPEECH & WEB AUDIO) ====================
@@ -252,6 +365,7 @@ function stopTimer() {
 function startGame() {
   if (vocabularyBank.length === 0) return;
 
+  closeLibrary();
   lives = 3;
   correctScore = 0;
   answeredCount = 0;
@@ -278,7 +392,6 @@ function loadNextQuestion() {
   feedbackBanner.className = "feedback-banner";
 
   if (isWriteMode()) {
-    // --- TAMPILAN MODE TULIS HANZI ---
     wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (TULIS HANZI)`;
     hanziDisplay.classList.add("meaning-prompt");
     hanziDisplay.textContent = currentWord.meaning;
@@ -293,7 +406,6 @@ function loadNextQuestion() {
     btnSkipWord.disabled = false;
     hanziInput.focus();
   } else {
-    // --- TAMPILAN MODE TEBAK PINYIN (EASY & HARD) ---
     wordLevelInfo.textContent = `MATERI: HSK ${currentWord.level} (${difficultySelect.value.toUpperCase()})`;
     hanziDisplay.classList.remove("meaning-prompt");
     hanziDisplay.textContent = currentWord.hanzi;
@@ -369,7 +481,6 @@ function handleAnswer(selectedButton, selectedPinyin) {
 function handleWriteSubmit() {
   if (isAnswering || !isWriteMode()) return;
 
-  // Hapus spasi berlebih jika keyboard HP menyisipkan spasi antar karakter Hanzi
   const userAnswer = hanziInput.value.replace(/\s+/g, "").trim();
 
   if (userAnswer === "") {
@@ -398,7 +509,6 @@ function handleWriteSubmit() {
     playSoundEffect("wrong");
   }
 
-  // Bacakan pelafalan kata setelah menjawab agar memperkuat ingatan
   speakHanzi(currentWord.hanzi);
   updateHUD();
 
@@ -533,6 +643,21 @@ document.getElementById("btn-restart").addEventListener("click", startGame);
 document.getElementById("btn-home").addEventListener("click", returnToHome);
 document.getElementById("btn-gameover-home").addEventListener("click", returnToHome);
 
+// Event Sidebar Library
+btnOpenLibrary.addEventListener("click", openLibrary);
+btnCloseLibrary.addEventListener("click", closeLibrary);
+libraryBackdrop.addEventListener("click", closeLibrary);
+
+libraryTabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    setActiveLibraryTab(tab.dataset.level);
+    renderLibrary();
+  });
+});
+
+librarySearch.addEventListener("input", renderLibrary);
+
+// Event Audio & Mode Tulis Hanzi
 document.getElementById("btn-speak").addEventListener("click", () => {
   if (currentWord) speakHanzi(currentWord.hanzi);
 });
@@ -542,11 +667,9 @@ btnToggleSfx.addEventListener("click", () => {
   btnToggleSfx.textContent = sfxEnabled ? "🔔 Efek Suara: ON" : "🔕 Efek Suara: OFF";
 });
 
-// Event tombol Kirim Jawaban & Ganti Soal pada Mode Tulis Hanzi
 btnSubmitHanzi.addEventListener("click", handleWriteSubmit);
 btnSkipWord.addEventListener("click", handleSkipWord);
 
-// Tekan Enter di kolom input untuk mengirim Hanzi (aman untuk keyboard IME Mandarin)
 hanziInput.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.isComposing) {
     event.preventDefault();
@@ -554,8 +677,13 @@ hanziInput.addEventListener("keydown", event => {
   }
 });
 
-// Shortcut Spasi hanya aktif di luar kotak input teks
+// Shortcut Spasi & Escape
 document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && librarySidebar.classList.contains("open")) {
+    closeLibrary();
+    return;
+  }
+
   if (
     event.code === "Space" &&
     gameScreen.classList.contains("active") &&

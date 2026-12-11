@@ -173,7 +173,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-bottom: 26px;
+    margin-bottom: 24px;
     text-align: left;
   }
   
@@ -185,6 +185,12 @@
     padding: 10px 14px;
     border-radius: 10px;
     font-size: 0.92rem;
+  }
+  
+  .home-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
   
   /* ==================== TOMBOL ==================== */
@@ -211,6 +217,32 @@
   .btn-primary:disabled {
     opacity: 0.6;
     cursor: default;
+  }
+  
+  .btn-library {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(168, 85, 247, 0.65);
+    background: rgba(168, 85, 247, 0.16);
+    color: #e9d5ff;
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 1.2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-library:hover:not(:disabled) {
+    background: rgba(168, 85, 247, 0.32);
+    border-color: var(--neon-purple);
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.45);
+    transform: translateY(-1px);
+  }
+  
+  .btn-library:disabled {
+    opacity: 0.5;
+    cursor: wait;
   }
   
   .btn-secondary {
@@ -393,7 +425,6 @@
     user-select: none;
   }
   
-  /* Ukuran khusus saat menampilkan arti bahasa Indonesia pada mode Tulis Hanzi */
   .hanzi-text.meaning-prompt {
     font-size: 2.7rem;
     color: #ffffff;
@@ -688,6 +719,160 @@
     gap: 12px;
   }
   
+  /* ==================== SIDEBAR LIBRARY KOSAKATA ==================== */
+  .library-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 5, 14, 0.72);
+    backdrop-filter: blur(4px);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s ease;
+  }
+  
+  .library-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  
+  .library-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 480px;
+    max-width: 100vw;
+    height: 100vh;
+    background: rgba(9, 15, 32, 0.97);
+    border-left: 1px solid var(--neon-cyan);
+    box-shadow: -12px 0 40px rgba(0, 243, 255, 0.16);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  
+  .library-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .library-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  
+  .library-subtitle {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: var(--neon-purple);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  
+  .library-title {
+    font-size: 1.45rem;
+    letter-spacing: 1.5px;
+    color: #fff;
+    text-shadow: 0 0 12px rgba(0, 243, 255, 0.45);
+  }
+  
+  .btn-close-library {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 42, 133, 0.5);
+    background: rgba(255, 42, 133, 0.14);
+    color: #ff85b8;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-close-library:hover {
+    background: var(--neon-pink);
+    color: #fff;
+  }
+  
+  .library-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  
+  .lib-tab {
+    padding: 9px 6px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  
+  .lib-tab:hover {
+    border-color: var(--neon-cyan);
+    color: #fff;
+  }
+  
+  .lib-tab.active {
+    background: rgba(0, 243, 255, 0.18);
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+  }
+  
+  .library-search-box {
+    margin-bottom: 14px;
+  }
+  
+  .library-search-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 243, 255, 0.35);
+    background: rgba(4, 8, 18, 0.9);
+    color: #fff;
+    font-size: 0.92rem;
+    outline: none;
+    margin-bottom: 8px;
+  }
+  
+  .library-search-input:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.25);
+  }
+  
+  .library-count-info {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+  
+  .library-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+  }
+  
+  .library-empty {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 36px 16px;
+    font-size: 0.92rem;
+  }
+  
   /* ==================== TAMPILAN LAYAR HP (MAX-WIDTH: 768PX) ==================== */
   @media (max-width: 768px) {
     .app-wrapper {
@@ -808,5 +993,15 @@
     .wrong-hanzi {
       font-size: 1.5rem;
       min-width: 54px;
+    }
+  
+    .library-sidebar {
+      width: 100vw;
+      padding: 18px 16px;
+    }
+  
+    .lib-tab {
+      font-size: 0.76rem;
+      padding: 8px 4px;
     }
   }
