@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HANZI NEXUS // Tebak Pinyin & Tulis Hanzi HSK 1–4</title>
+  <title>HANZI NEXUS // Tebak Pinyin, Tulis & Cocokkan Hanzi HSK 1–4</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -17,7 +17,7 @@
         <div class="badge-top">SYSTEM READY // HSK 1–4 MODULE</div>
         <h1 class="glitch-title">HANZI NEXUS</h1>
         <p class="subtitle">
-          Latih ketepatan nada Pinyin dan kemampuan menulis karakter Hanzi tingkat HSK 1 hingga HSK 4.
+          Latih ketepatan nada Pinyin, penulisan karakter Hanzi, dan pencocokan arti tingkat HSK 1 hingga HSK 4.
         </p>
 
         <!-- Pilihan filter level HSK -->
@@ -39,21 +39,22 @@
             <option value="easy" selected>Tebak Pinyin — Easy (Pengecoh Acak)</option>
             <option value="hard">Tebak Pinyin — Hard (Pengecoh Nada Mirip)</option>
             <option value="write">Tulis Hanzi — Ketik Karakter Mandarin</option>
+            <option value="match">Cocokkan Kartu (3×8) — Hanzi, Pinyin & Arti</option>
           </select>
         </div>
 
         <div class="rules-grid">
           <div class="rule-item">
             <span class="rule-icon">⚡</span>
-            <span><strong>3 Kesempatan:</strong> Salah jawab atau ganti soal mengurangi 1 energi.</span>
+            <span><strong>3 Kesempatan:</strong> Salah jawab atau salah mencocokkan mengurangi 1 energi.</span>
           </div>
           <div class="rule-item">
-            <span class="rule-icon">⌨️</span>
-            <span><strong>Mode Tulis Hanzi:</strong> Ketik karakter Mandarin dari arti kata.</span>
+            <span class="rule-icon">🧩</span>
+            <span><strong>Papan 3×8:</strong> Cocokkan 1 Hanzi, 1 Pinyin, dan 1 Arti hingga papan bersih.</span>
           </div>
           <div class="rule-item">
             <span class="rule-icon">🎯</span>
-            <span><strong>Skala Nilai 100:</strong> Selesaikan seluruh soal untuk nilai maksimal.</span>
+            <span><strong>Skala Nilai 100:</strong> Selesaikan seluruh kosakata untuk nilai maksimal.</span>
           </div>
         </div>
 
@@ -110,7 +111,8 @@
             <span id="progress-info" class="shortcut-hint">Soal 1 dari 32</span>
           </div>
 
-          <div class="hanzi-stage">
+          <!-- PANGGUNG SOAL TUNGGAL (Mode Easy, Hard, & Tulis Hanzi) -->
+          <div id="hanzi-stage" class="hanzi-stage">
             <div id="hanzi-display" class="hanzi-text">准备</div>
             <button id="btn-speak" class="btn-audio" title="Dengarkan Pelafalan Mandarin">
               🔊 <span class="audio-label">Dengar Suara</span>
@@ -144,6 +146,23 @@
               </button>
             </div>
           </div>
+
+          <!-- AREA PAPAN COCOKKAN 3x8 (Mode Cocokkan Kartu) -->
+          <div id="match-board-area" class="match-board-area hidden">
+            <div class="match-col-headers">
+              <span>HANZI</span>
+              <span>PINYIN</span>
+              <span>TERJEMAHAN</span>
+            </div>
+            <div id="match-grid" class="match-grid">
+              <!-- 3 kolom x 8 baris kartu diisi otomatis oleh script.js -->
+            </div>
+          </div>
+
+          <!-- Tombol Manual ke Soal Selanjutnya (Mode Easy, Hard, Write) -->
+          <button id="btn-next-question" class="btn-next hidden">
+            SOAL SELANJUTNYA ➔
+          </button>
         </main>
       </div>
     </section>
@@ -162,7 +181,7 @@
             <strong id="final-grade" class="cyan-glow">0 / 100</strong>
           </div>
           <div class="final-box">
-            <span>Soal Dijawab</span>
+            <span>Soal / Pasangan</span>
             <strong id="final-answered">0 / 0</strong>
           </div>
           <div class="final-box">
