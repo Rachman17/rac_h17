@@ -207,7 +207,7 @@ async function loadVocabulary() {
   btnStart.textContent = "MEMUAT KOSAKATA...";
 
   try {
-    const response = await fetch("kosakata.json");
+    const response = await fetch("bank_kosakata.json");
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
